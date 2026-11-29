@@ -94,3 +94,24 @@ async def test_removing_the_integration_takes_its_attributes_away(hass, people):
     attributes = hass.states.get(ALEX).attributes
     assert "age" not in attributes and "pronoun_object" not in attributes
     assert attributes["birthday"] == "14-03-1990", "the YAML customize value is back"
+
+
+async def test_profiles_survive_reloading_the_core_config(hass, people, freezer):
+    from datetime import timedelta
+
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    from unittest.mock import patch
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    await _set_up(hass)
+    # The real reload, with a configuration.yaml that has no customize left.
+    with patch("homeassistant.config.async_hass_config_yaml", return_value={"homeassistant": {}}):
+        await hass.services.async_call("homeassistant", "reload_core_config", blocking=True)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    await hass.services.async_call("homeassistant", "update_entity", {"entity_id": ALEX}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(ALEX).attributes.get("birthday") == "1990-03-14"
