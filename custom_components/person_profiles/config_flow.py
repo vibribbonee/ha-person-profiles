@@ -7,6 +7,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 
 from .const import CONF_PEOPLE, DOMAIN
@@ -25,8 +26,10 @@ def _opt(key: str, current: dict):
     return vol.Optional(key, description={"suggested_value": value} if value not in (None, "", []) else None)
 
 
-def _profile_schema(current: dict) -> vol.Schema:
+def _profile_schema(current: dict, lives_here_default: bool) -> vol.Schema:
     identity = vol.Schema({
+        vol.Required("lives_here", default=bool(current.get("lives_here", lives_here_default))):
+            selector.BooleanSelector(),
         _opt("preferred_name", current): _TEXT,
         _opt("nicknames", current): _TEXT,
         _opt("pronouns", current): selector.SelectSelector(selector.SelectSelectorConfig(
@@ -113,10 +116,12 @@ class PersonProfilesConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         # Start from what older setups put on each person (customize), so
         # nothing typed there before is lost.
         people = {}
+        registry = er.async_get(self.hass)
         for state in self.hass.states.async_all("person"):
             imported = import_from_attributes(dict(state.attributes))
-            if imported:
-                people[state.entity_id] = {**imported, "shared_sections": list(DEFAULT_SHARED)}
+            entity = registry.async_get(state.entity_id)
+            if imported and entity is not None:
+                people[entity.unique_id] = {**imported, "shared_sections": list(DEFAULT_SHARED)}
         return self.async_create_entry(title="Person Profiles", data={}, options={CONF_PEOPLE: people})
 
     @staticmethod
@@ -140,12 +145,17 @@ class PersonProfilesOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_profile(self, user_input: dict[str, Any] | None = None):
         people = dict(self.config_entry.options.get(CONF_PEOPLE, {}))
-        current = people.get(self._person, {"shared_sections": list(DEFAULT_SHARED)})
+        # Stored by the person's stable ID, so renaming them keeps the profile.
+        entity = er.async_get(self.hass).async_get(self._person)
+        person_id = entity.unique_id if entity is not None else self._person
+        current = people.get(person_id, {"shared_sections": list(DEFAULT_SHARED)})
         if user_input is not None:
-            people[self._person] = _flatten(user_input)
+            people[person_id] = _flatten(user_input)
+            people[person_id]["lives_here"] = bool(user_input.get("identity", {}).get("lives_here"))
             return self.async_create_entry(title="", data={**self.config_entry.options, CONF_PEOPLE: people})
         name = self.hass.states.get(self._person)
+        tracked = bool(name and name.attributes.get("device_trackers"))
         return self.async_show_form(
-            step_id="profile", data_schema=_profile_schema(current),
+            step_id="profile", data_schema=_profile_schema(current, tracked),
             description_placeholders={"person": name.name if name else self._person},
         )

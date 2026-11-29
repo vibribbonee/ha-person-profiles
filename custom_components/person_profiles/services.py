@@ -7,15 +7,16 @@ from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_PEOPLE, DOMAIN
+from .const import DOMAIN
 from .profile import full_profile
 
 GET_SCHEMA = vol.Schema({vol.Optional("person"): cv.entity_id})
 
 
 def _profiles(hass: HomeAssistant) -> dict[str, dict]:
+    """Profiles by current entity ID."""
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
-    return dict(entries[0].options.get(CONF_PEOPLE, {})) if entries else {}
+    return entries[0].runtime_data.people if entries else {}
 
 
 async def _async_get(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:

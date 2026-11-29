@@ -42,8 +42,8 @@ async def test_setup_imports_customize_and_publishes_iso_birthday(hass, people):
     assert attributes["age"] == 36
     assert attributes["pronouns"] == "they/them" and attributes["pronoun_object"] == "them"
     assert attributes["telegram_username"] == "@alex_example"
-    assert entry.options["people"][ALEX]["birthday"] == "1990-03-14"
-    assert "person.sam" not in entry.options["people"], "nothing to import for Sam"
+    assert entry.options["people"]["alex"]["birthday"] == "1990-03-14", "stored by stable person ID"
+    assert "sam" not in entry.options["people"], "nothing to import for Sam"
 
     sensor = hass.states.get("sensor.alex_next_birthday")
     assert sensor.state == "2027-03-14" and sensor.attributes["turns"] == 37
@@ -115,3 +115,58 @@ async def test_profiles_survive_reloading_the_core_config(hass, people, freezer)
     await hass.services.async_call("homeassistant", "update_entity", {"entity_id": ALEX}, blocking=True)
     await hass.async_block_till_done()
     assert hass.states.get(ALEX).attributes.get("birthday") == "1990-03-14"
+
+
+async def test_renaming_a_person_keeps_their_profile(hass, people):
+    from homeassistant.helpers import entity_registry as er
+
+    await _set_up(hass)
+    er.async_get(hass).async_update_entity(ALEX, new_entity_id="person.lex")
+    await hass.async_block_till_done()
+    assert hass.states.get("person.lex").attributes["birthday"] == "1990-03-14"
+    full = await hass.services.async_call(DOMAIN, "get", {"person": "person.lex"}, blocking=True,
+                                          return_response=True)
+    assert full["pronouns"] == "they/them"
+    assert hass.states.get("sensor.alex_next_birthday").state == "2027-03-14", "the sensor follows along"
+
+
+async def test_profiles_from_0_1_move_to_stable_ids(hass, people):
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    old = MockConfigEntry(domain=DOMAIN, options={"people": {ALEX: {"birthday": "1990-03-14"}}})
+    old.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(old.entry_id)
+    await hass.async_block_till_done()
+    assert old.options["people"] == {"alex": {"birthday": "1990-03-14"}}
+    assert hass.states.get(ALEX).attributes["birthday"] == "1990-03-14"
+
+
+async def test_residents_fill_themselves_and_profiles_can_opt_out(hass, freezer):
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    hass.states.async_set("device_tracker.alex_phone", "not_home")
+    hass.states.async_set("device_tracker.sam_phone", "not_home")
+    assert await async_setup_component(hass, "person", {"person": [
+        {"id": "alex", "name": "Alex", "device_trackers": ["device_tracker.alex_phone"]},
+        {"id": "sam", "name": "Sam", "device_trackers": ["device_tracker.sam_phone"]},
+        {"id": "tablet", "name": "Tablet"},
+    ]})
+    # Sam has a phone but is moving in later.
+    entry = MockConfigEntry(domain=DOMAIN, options={"people": {"sam": {"lives_here": False}}})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    residents = hass.states.get("sensor.residents")
+    assert residents.state == "not_home"
+    assert residents.attributes["residents"] == ["person.alex"], "no tablet, and not Sam yet"
+    assert hass.states.get("person.sam").attributes["lives_here"] is False
+
+    hass.states.async_set("device_tracker.alex_phone", "home")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.residents").state == "home"
+    hass.states.async_set("device_tracker.sam_phone", "home")
+    hass.states.async_set("device_tracker.alex_phone", "not_home")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.residents").state == "not_home", "a visitor at home does not count"
+    assert await hass.config_entries.async_unload(entry.entry_id)

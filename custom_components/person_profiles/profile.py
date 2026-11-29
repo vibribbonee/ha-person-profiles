@@ -12,7 +12,7 @@ from datetime import date
 # action, which admins and integrations (no user) may call.
 SECTIONS: dict[str, tuple[str, ...]] = {
     "identity": (
-        "preferred_name", "nicknames", "pronouns", "pronoun_subject", "pronoun_object",
+        "lives_here", "preferred_name", "nicknames", "pronouns", "pronoun_subject", "pronoun_object",
         "pronoun_possessive", "pronoun_possessive_pronoun", "pronoun_reflexive",
         "gender", "birthday", "languages",
     ),

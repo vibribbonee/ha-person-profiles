@@ -25,6 +25,7 @@
           "identity": {
             "name": "Identity",
             "data": {
+              "lives_here": "Lives here",
               "preferred_name": "Preferred name",
               "nicknames": "Nicknames",
               "pronouns": "Pronouns",
@@ -38,6 +39,7 @@
               "languages": "Languages"
             },
             "data_description": {
+              "lives_here": "Counts towards Residents (home while any resident is home). Defaults to on for anyone with a tracked phone; turn off for someone who is moving in later or only visits.",
               "preferred_name": "What voice assistants and messages call them.",
               "nicknames": "Comma-separated; voice assistants and automations can recognise these too.",
               "pronouns": "Pick a set, or Custom and fill in the forms below.",
