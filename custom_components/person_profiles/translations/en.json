@@ -39,7 +39,7 @@
             },
             "data_description": {
               "preferred_name": "What voice assistants and messages call them.",
-              "nicknames": "Comma-separated; GLaDOS and voice commands can recognise these too.",
+              "nicknames": "Comma-separated; voice assistants and automations can recognise these too.",
               "pronouns": "Pick a set, or Custom and fill in the forms below.",
               "pronoun_subject": "Custom pronouns only, e.g. \"they\".",
               "pronoun_object": "e.g. \"them\".",

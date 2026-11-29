@@ -38,7 +38,7 @@ async def _set_up(hass):
 async def test_setup_imports_customize_and_publishes_iso_birthday(hass, people):
     entry = await _set_up(hass)
     attributes = hass.states.get(ALEX).attributes
-    assert attributes["birthday"] == "1990-03-14", "ISO, so GLaDOS can read it"
+    assert attributes["birthday"] == "1990-03-14", "published as an ISO date"
     assert attributes["age"] == 36
     assert attributes["pronouns"] == "they/them" and attributes["pronoun_object"] == "them"
     assert attributes["telegram_username"] == "@alex_example"
