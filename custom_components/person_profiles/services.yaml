@@ -1,0 +1,6 @@
+get:
+  fields:
+    person:
+      selector:
+        entity:
+          domain: person

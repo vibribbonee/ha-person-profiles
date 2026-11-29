@@ -1,0 +1,182 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Person Profiles",
+        "description": "Adds pronouns, birthdays, contacts, food and more to each person. Details already on people from `homeassistant: customize` (birthday, pronouns, gender, Telegram and Discord names) are imported."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Person Profiles is already set up; edit profiles from Configure."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit a profile",
+        "data": {
+          "person": "Person"
+        }
+      },
+      "profile": {
+        "title": "{person}",
+        "description": "Leave a field empty to skip it.",
+        "sections": {
+          "identity": {
+            "name": "Identity",
+            "data": {
+              "preferred_name": "Preferred name",
+              "nicknames": "Nicknames",
+              "pronouns": "Pronouns",
+              "pronoun_subject": "Subject form",
+              "pronoun_object": "Object form",
+              "pronoun_possessive": "Possessive adjective",
+              "pronoun_possessive_pronoun": "Possessive pronoun",
+              "pronoun_reflexive": "Reflexive form",
+              "gender": "Gender",
+              "birthday": "Birthday",
+              "languages": "Languages"
+            },
+            "data_description": {
+              "preferred_name": "What voice assistants and messages call them.",
+              "nicknames": "Comma-separated; GLaDOS and voice commands can recognise these too.",
+              "pronouns": "Pick a set, or Custom and fill in the forms below.",
+              "pronoun_subject": "Custom pronouns only, e.g. \"they\".",
+              "pronoun_object": "e.g. \"them\".",
+              "pronoun_possessive": "e.g. \"their\".",
+              "pronoun_possessive_pronoun": "e.g. \"theirs\".",
+              "pronoun_reflexive": "e.g. \"themselves\".",
+              "birthday": "Gives a next-birthday sensor, the Birthdays calendar, and their age.",
+              "languages": "Comma-separated, preferred first."
+            }
+          },
+          "contact": {
+            "name": "Contact",
+            "data": {
+              "telegram_username": "Telegram username",
+              "telegram_chat_id": "Telegram chat ID",
+              "discord_username": "Discord username",
+              "signal": "Signal",
+              "matrix": "Matrix ID",
+              "email": "Email",
+              "notify_entity": "Notification entity",
+              "preferred_contact": "Preferred way to reach them"
+            },
+            "data_description": {
+              "telegram_chat_id": "For bots that message them directly.",
+              "notify_entity": "Where integrations send them messages."
+            }
+          },
+          "food": {
+            "name": "Food",
+            "data": {
+              "diet": "Diet",
+              "allergies": "Allergies",
+              "intolerances": "Intolerances",
+              "dislikes": "Dislikes",
+              "favourite_foods": "Favourite foods"
+            },
+            "data_description": {
+              "allergies": "Comma-separated.",
+              "intolerances": "Comma-separated.",
+              "dislikes": "Comma-separated.",
+              "favourite_foods": "Comma-separated."
+            }
+          },
+          "home": {
+            "name": "At home",
+            "data": {
+              "preferred_temperature": "Preferred temperature",
+              "wake_time": "Usual wake-up time",
+              "bedtime": "Usual bedtime",
+              "favourite_artists": "Favourite artists",
+              "music_genres": "Music genres"
+            },
+            "data_description": {
+              "favourite_artists": "Comma-separated.",
+              "music_genres": "Comma-separated."
+            }
+          },
+          "care": {
+            "name": "Care (never shared)",
+            "data": {
+              "emergency_contact": "Emergency contact",
+              "medical_notes": "Medical notes",
+              "accessibility": "Accessibility needs",
+              "notes": "Other notes"
+            },
+            "data_description": {
+              "emergency_contact": "Name and phone number."
+            }
+          },
+          "sharing": {
+            "name": "Sharing",
+            "data": {
+              "shared_sections": "Show on the person entity"
+            },
+            "data_description": {
+              "shared_sections": "Shown sections become attributes of the person, readable by every Home Assistant user and kept in history. Everything else, and Care always, is only returned by the person_profiles.get action to admins and integrations."
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "pronouns": {
+      "options": {
+        "they_them": "they/them",
+        "she_her": "she/her",
+        "he_him": "he/him",
+        "it_its": "it/its",
+        "xe_xem": "xe/xem",
+        "any": "Any pronouns",
+        "custom": "Custom"
+      }
+    },
+    "preferred_contact": {
+      "options": {
+        "telegram": "Telegram",
+        "discord": "Discord",
+        "signal": "Signal",
+        "matrix": "Matrix",
+        "email": "Email",
+        "phone_app": "Home Assistant app"
+      }
+    },
+    "diet": {
+      "options": {
+        "vegetarian": "Vegetarian",
+        "vegan": "Vegan",
+        "pescatarian": "Pescatarian",
+        "halal": "Halal",
+        "kosher": "Kosher",
+        "gluten_free": "Gluten-free",
+        "lactose_free": "Lactose-free",
+        "low_sugar": "Low sugar",
+        "no_pork": "No pork",
+        "no_alcohol": "No alcohol"
+      }
+    },
+    "shared_sections": {
+      "options": {
+        "identity": "Identity",
+        "contact": "Contact",
+        "food": "Food",
+        "home": "At home"
+      }
+    }
+  },
+  "services": {
+    "get": {
+      "name": "Get profile",
+      "description": "Returns a person's whole profile, or everyone's, including fields not shown on the person entity. Only admins and integrations can call it.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Leave empty for everyone."
+        }
+      }
+    }
+  }
+}

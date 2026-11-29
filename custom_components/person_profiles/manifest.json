@@ -1,0 +1,14 @@
+{
+  "domain": "person_profiles",
+  "name": "Person Profiles",
+  "after_dependencies": ["person"],
+  "codeowners": ["@vibribbonee"],
+  "config_flow": true,
+  "documentation": "https://github.com/vibribbonee/ha-person-profiles#readme",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/vibribbonee/ha-person-profiles/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

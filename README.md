@@ -1,0 +1,41 @@
+# Person Profiles
+
+Pronouns, birthdays, contacts, food preferences and more for each person in Home Assistant, edited in a form instead of YAML. Other integrations, automations and voice assistants read them straight from the person entity.
+
+## What a profile holds
+
+| Section | Fields | On the person entity |
+| --- | --- | --- |
+| Identity | preferred name, nicknames, pronouns (all five forms), gender, birthday, languages | Shared by default |
+| Contact | Telegram username and chat ID, Discord, Signal, Matrix, email, notification entity, preferred way to reach them | Shared by default |
+| Food | diet, allergies, intolerances, dislikes, favourite foods | Your choice |
+| At home | preferred temperature, wake-up time, bedtime, favourite artists, music genres | Your choice |
+| Care | emergency contact, medical notes, accessibility needs, other notes | Never |
+
+Shared sections become attributes of `person.<name>`, for example `pronoun_possessive: their`, `birthday: 1990-03-14` and `age: 36`. Anyone with access to Home Assistant can read those, and they are kept in history, so choose per person what to share. Everything, shared or not, comes back from the `person_profiles.get` action, which only admins and integrations can call.
+
+Each person with a birthday also gets a **next birthday** sensor (with the age they turn and the days until), and everyone's birthdays appear in the **Birthdays** calendar.
+
+## For other integrations
+
+Read attributes from the person entity:
+
+```python
+state = hass.states.get("person.alex")
+state.attributes.get("birthday")          # "1990-03-14" (ISO)
+state.attributes.get("pronoun_subject")   # "they"
+state.attributes.get("telegram_username")
+```
+
+Or call `person_profiles.get` (with `person`, or without for everyone) to get the whole profile, including fields that are not shared. Attributes are only present when filled in and shared; treat a missing attribute as unknown.
+
+## Setup
+
+1. Install through the Home Assistant Marketplace (custom repository `vibribbonee/ha-person-profiles`, category Integration) and restart Home Assistant.
+2. Add **Person Profiles** under **Settings → Devices & services**. Details already set on people with `homeassistant: customize` (birthday, pronouns, gender, Telegram and Discord names) are imported.
+3. Edit a profile with **Configure**: pick a person, fill in what you like, choose what to share.
+4. Once the profiles look right, remove those `customize` lines from `configuration.yaml`. Profile values win over customize anyway.
+
+## License
+
+[MIT](LICENSE)
