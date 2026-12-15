@@ -1,6 +1,10 @@
+<img src="custom_components/person_profiles/brand/icon.png" alt="" width="64" height="64" align="right">
+
 # Person Profiles
 
 Pronouns, birthdays, contacts, food preferences and more for each person in Home Assistant, edited in a form instead of YAML. Other integrations, automations and voice assistants read them straight from the person entity.
+
+[![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vibribbonee&repository=ha-person-profiles&category=integration)
 
 ## What a profile holds
 
@@ -35,10 +39,14 @@ Or call `person_profiles.get` (with `person`, or without for everyone) to get th
 
 ## Setup
 
-1. Install through the Home Assistant Marketplace (custom repository `vibribbonee/ha-person-profiles`, category Integration) and restart Home Assistant.
+1. Install with the button above (or add the custom repository in the Marketplace, category Integration) and restart Home Assistant.
 2. Add **Person Profiles** under **Settings → Devices & services**. Details already set on people with `homeassistant: customize` (birthday, pronouns, gender, Telegram and Discord names) are imported.
 3. Edit a profile with **Configure**: pick a person, fill in what you like, choose what to share.
 4. Once the profiles look right, remove those `customize` lines from `configuration.yaml`. Profile values win over customize anyway.
+
+## Contributing
+
+Pull requests are welcome. Describe the change and how you tested it.
 
 ## License
 
