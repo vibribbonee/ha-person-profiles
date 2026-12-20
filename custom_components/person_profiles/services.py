@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import voluptuous as vol
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv
@@ -15,7 +16,9 @@ GET_SCHEMA = vol.Schema({vol.Optional("person"): cv.entity_id})
 
 def _profiles(hass: HomeAssistant) -> dict[str, dict]:
     """Profiles by current entity ID."""
-    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    # Not async_loaded_entries: it is newer than the oldest Home Assistant this supports.
+    entries = [entry for entry in hass.config_entries.async_entries(DOMAIN)
+               if entry.state is ConfigEntryState.LOADED]
     return entries[0].runtime_data.people if entries else {}
 
 
