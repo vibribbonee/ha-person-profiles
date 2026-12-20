@@ -87,6 +87,24 @@ async def test_edit_a_profile_and_keep_private_fields_off_the_person(hass, peopl
     assert set(everyone["people"]) == {ALEX, "person.sam"}
 
 
+
+async def test_custom_pronouns_have_their_own_section(hass, people):
+    entry = await _set_up(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"person": "person.sam"})
+    sections = {key.schema: value for key, value in result["data_schema"].schema.items()}
+    assert "pronoun_subject" not in [k.schema for k in sections["identity"].schema.schema]
+    assert sections["custom_pronouns"].options["collapsed"] is True, "folded away for ready-made sets"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {
+        "identity": {"pronouns": "custom"},
+        "custom_pronouns": {"pronoun_subject": "ze", "pronoun_object": "zir"},
+        "contact": {}, "food": {}, "home": {}, "care": {},
+        "sharing": {"shared_sections": ["identity"]},
+    })
+    await hass.async_block_till_done()
+    sam = hass.states.get("person.sam").attributes
+    assert sam["pronoun_subject"] == "ze" and sam["pronoun_object"] == "zir"
+
 async def test_removing_the_integration_takes_its_attributes_away(hass, people):
     entry = await _set_up(hass)
     assert await hass.config_entries.async_unload(entry.entry_id)

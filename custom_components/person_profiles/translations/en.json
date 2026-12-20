@@ -29,11 +29,6 @@
               "preferred_name": "Preferred name",
               "nicknames": "Nicknames",
               "pronouns": "Pronouns",
-              "pronoun_subject": "Subject form",
-              "pronoun_object": "Object form",
-              "pronoun_possessive": "Possessive adjective",
-              "pronoun_possessive_pronoun": "Possessive pronoun",
-              "pronoun_reflexive": "Reflexive form",
               "gender": "Gender",
               "birthday": "Birthday",
               "languages": "Languages"
@@ -41,15 +36,27 @@
             "data_description": {
               "lives_here": "Counts towards Residents. Turn off for someone who only visits.",
               "preferred_name": "What voice assistants and messages call them.",
-              "nicknames": "Comma-separated; voice assistants and automations can recognise these too.",
-              "pronouns": "Pick a set, or Custom and fill in the forms below.",
-              "pronoun_subject": "Custom pronouns only, e.g. \"they\".",
+              "nicknames": "Comma-separated; voice assistants and automations can recognize these too.",
+              "pronouns": "Pick a set, or Custom and fill in Custom pronouns.",
+              "birthday": "Gives a next-birthday sensor, the Birthdays calendar, and their age.",
+              "languages": "Comma-separated, preferred first."
+            }
+          },
+          "custom_pronouns": {
+            "name": "Custom pronouns",
+            "data": {
+              "pronoun_subject": "Subject form",
+              "pronoun_object": "Object form",
+              "pronoun_possessive": "Possessive adjective",
+              "pronoun_possessive_pronoun": "Possessive pronoun",
+              "pronoun_reflexive": "Reflexive form"
+            },
+            "data_description": {
+              "pronoun_subject": "e.g. \"they\".",
               "pronoun_object": "e.g. \"them\".",
               "pronoun_possessive": "e.g. \"their\".",
               "pronoun_possessive_pronoun": "e.g. \"theirs\".",
-              "pronoun_reflexive": "e.g. \"themselves\".",
-              "birthday": "Gives a next-birthday sensor, the Birthdays calendar, and their age.",
-              "languages": "Comma-separated, preferred first."
+              "pronoun_reflexive": "e.g. \"themselves\"."
             }
           },
           "contact": {
@@ -76,7 +83,7 @@
               "allergies": "Allergies",
               "intolerances": "Intolerances",
               "dislikes": "Dislikes",
-              "favourite_foods": "Favourite foods"
+              "favourite_foods": "Favorite foods"
             },
             "data_description": {
               "allergies": "Comma-separated.",
@@ -91,7 +98,7 @@
               "preferred_temperature": "Preferred temperature",
               "wake_time": "Usual wake-up time",
               "bedtime": "Usual bedtime",
-              "favourite_artists": "Favourite artists",
+              "favourite_artists": "Favorite artists",
               "music_genres": "Music genres"
             },
             "data_description": {

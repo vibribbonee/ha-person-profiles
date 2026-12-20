@@ -35,14 +35,17 @@ def _profile_schema(current: dict, lives_here_default: bool) -> vol.Schema:
         _opt("pronouns", current): selector.SelectSelector(selector.SelectSelectorConfig(
             options=[*PRONOUN_SETS, "any", "custom"], translation_key="pronouns", custom_value=False,
         )),
+        _opt("gender", current): _TEXT,
+        _opt("birthday", current): selector.DateSelector(),
+        _opt("languages", current): _TEXT,
+    })
+    # Only for Custom; folded away for the ready-made sets so nobody thinks they must fill them in.
+    custom_pronouns = vol.Schema({
         _opt("pronoun_subject", current): _TEXT,
         _opt("pronoun_object", current): _TEXT,
         _opt("pronoun_possessive", current): _TEXT,
         _opt("pronoun_possessive_pronoun", current): _TEXT,
         _opt("pronoun_reflexive", current): _TEXT,
-        _opt("gender", current): _TEXT,
-        _opt("birthday", current): selector.DateSelector(),
-        _opt("languages", current): _TEXT,
     })
     contact = vol.Schema({
         _opt("telegram_username", current): _TEXT,
@@ -89,6 +92,8 @@ def _profile_schema(current: dict, lives_here_default: bool) -> vol.Schema:
     })
     return vol.Schema({
         vol.Required("identity"): section(identity, {"collapsed": False}),
+        vol.Optional("custom_pronouns", default={}): section(
+            custom_pronouns, {"collapsed": current.get("pronouns") != "custom"}),
         vol.Required("contact"): section(contact, {"collapsed": True}),
         vol.Required("food"): section(food, {"collapsed": True}),
         vol.Required("home"): section(home, {"collapsed": True}),
