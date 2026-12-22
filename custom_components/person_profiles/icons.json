@@ -1,0 +1,7 @@
+{
+  "services": {
+    "get": {
+      "service": "mdi:card-account-details-outline"
+    }
+  }
+}
